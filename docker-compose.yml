@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  synology-document-manager:
+    build: .
+    container_name: synology-document-manager
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      - /volume2/documentos_synology:/app/documentos_synology
+      - ./logs:/app/logs
+      - ./temp:/app/temp
+    environment:
+      - FLASK_ENV=production
+      - SYNOLOGY_VOLUME=/volume2
+      - TESSERACT_LANG=spa
+      - MAX_FILE_SIZE=16777216
+    networks:
+      - synology-network
+    depends_on:
+      - tesseract
+
+  tesseract:
+    image: tesseractshadow/tesseract4re
+    container_name: tesseract-ocr
+    restart: unless-stopped
+    volumes:
+      - ./tesseract_data:/usr/share/tesseract-ocr/4.00/tessdata
+    networks:
+      - synology-network
+
+networks:
+  synology-network:
+    driver: bridge
+
+volumes:
+  tesseract_data:
+    driver: local
+
